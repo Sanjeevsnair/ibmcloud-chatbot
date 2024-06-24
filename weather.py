@@ -1,14 +1,26 @@
-import datetime as dt
+from flask import Flask, request, jsonify
 import requests
 
-api_key = "475e9a977601d8d3959fbfe40ab31b77"
-location = "London"
-sampleUrl = "https://api.openweathermap.org/data/2.5/weather?" 
+app = Flask(__name__)
 
-url = sampleUrl + "appid=" + api_key + "&q=" + location
+OPENWEATHER_API_KEY = '475e9a977601d8d3959fbfe40ab31b77'
+DEFAULT_CITY = 'London'
 
-response = requests.get(url).json()
+def get_weather_data(city):
+    url = f'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric'
+    response = requests.get(url)
+    return response.json()
 
-kelvin = response['main']['temp']
-roundVal = kelvin - 273.15
-temperature = format(roundVal, ".1f")
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    data = request.json
+    city = data.get('city', DEFAULT_CITY)
+    weather_data = get_weather_data(city)
+    return jsonify({
+        'location': weather_data.get('name'),
+        'temperature': weather_data['main']['temp'],
+        'description': weather_data['weather'][0]['description']
+    })
+
+if __name__ == '__main__':
+    app.run(debug=True)
