@@ -1,45 +1,31 @@
 const express = require('express');
-const axios = require('axios');
 const bodyParser = require('body-parser');
+const axios = require('axios');
 
 const app = express();
 app.use(bodyParser.json());
 
 const PORT = process.env.PORT || 3000;
-const RAPIDAPI_HOST = 'indianrailways.p.rapidapi.com';
-const RAPIDAPI_KEY = '89502ff331mshd77d3b1b518b9d4p16ce37jsnaaf63c0fa5f2';
+const API_KEY = 'f94b34629dd45e28b659165a63fc7595'; // Replace with your OpenWeatherMap API key
 
-// Endpoint to list train services of the last 7 days
-app.post('/listTrains', async (req, res) => {
-    try {
-        const response = await axios.get(`https://${RAPIDAPI_HOST}/last7days`, {
-            headers: {
-                'x-rapidapi-host': RAPIDAPI_HOST,
-                'x-rapidapi-key': RAPIDAPI_KEY
-            }
-        });
-        res.json(response.data);
-    } catch (error) {
-        console.error('Error fetching train services:', error);
-        res.status(500).send('Error fetching train services');
-    }
-});
+// Example endpoint to get weather details
+app.post('/getWeather', async (req, res) => {
+    const { time } = req.body;
+    const location = 'New York'; // You can make this dynamic based on user input
+    const date = new Date();
+    const formattedTime = `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()} ${time}`;
 
-// Endpoint to get train details based on user input
-app.post('/trainDetails', async (req, res) => {
-    const { train_name } = req.body;
     try {
-        const response = await axios.get(`https://${RAPIDAPI_HOST}/trainDetails`, {
-            params: { name: train_name },
-            headers: {
-                'x-rapidapi-host': RAPIDAPI_HOST,
-                'x-rapidapi-key': RAPIDAPI_KEY
-            }
+        const response = await axios.get(`https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${API_KEY}`);
+        const weatherData = response.data;
+        // Process weatherData to get details for the specific time
+        res.json({
+            time: formattedTime,
+            weather: weatherData.weather[0].description,
+            temperature: weatherData.main.temp
         });
-        res.json(response.data);
     } catch (error) {
-        console.error('Error fetching train details:', error);
-        res.status(500).send('Error fetching train details');
+        res.status(500).send('Error fetching weather details');
     }
 });
 
