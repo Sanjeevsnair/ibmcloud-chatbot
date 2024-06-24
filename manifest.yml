@@ -1,0 +1,4 @@
+applications:
+- name: travel-assistant-bot
+  random-route: true
+  memory: 256M
