@@ -1,0 +1,25 @@
+{
+    "version": 2,
+    "builds": [
+      {
+        "src": "app.py",
+        "use": "@now/python"
+      }
+    ],
+    "routes": [
+      {
+        "src": "/webhook",
+        "methods": ["POST"],
+        "dest": "/app.py"
+      },
+      {
+        "src": "/(.*)",
+        "dest": "/app.py"
+      }
+    ],
+    "env": {
+      "OPENWEATHER_API_KEY": "475e9a977601d8d3959fbfe40ab31b77",
+      "DEFAULT_CITY": "London"
+    }
+  }
+  
