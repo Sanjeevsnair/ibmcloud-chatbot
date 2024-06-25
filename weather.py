@@ -7,7 +7,7 @@ OPENWEATHER_API_KEY = '475e9a977601d8d3959fbfe40ab31b77'
 DEFAULT_CITY = 'London'
 
 def get_weather_data(city):
-    url = f'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric'
+    url = 'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}'
     response = requests.get(url)
     return response.json()
 
@@ -24,3 +24,4 @@ def webhook():
 
 if __name__ == '__main__':
     app.run(debug=True)
+
