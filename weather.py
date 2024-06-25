@@ -24,7 +24,17 @@ def webhook():
     return jsonify({
         'location': weather_data.get('name'),
         'temperature': weather_data['main']['temp'],
-        'description': weather_data['weather'][0]['description']
+        'description': weather_data['weather'][0]['description'],
+        'weather_icon': weather_data['weather'][0]['icon'],
+        'humidity': weather_data['main']['humidity'],
+        'pressure': weather_data['main']['pressure'],
+        'wind_speed': weather_data['wind']['speed'],
+        'wind_direction': weather_data['wind']['deg'],
+        'cloudiness': weather_data['clouds']['all'],
+        'visibility': weather_data.get('visibility', 'N/A'),
+        'sunrise': weather_data['sys']['sunrise'],
+        'sunset': weather_data['sys']['sunset'],
+        'feels_like': weather_data['main']['feels_like'],
     })
 
 if __name__ == '__main__':
