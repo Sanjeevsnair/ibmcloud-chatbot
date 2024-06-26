@@ -50,7 +50,7 @@ def webhook():
     weather_data = get_weather_data(city)
     
     if 'main' not in weather_data or 'weather' not in weather_data:
-        return jsonify({'error': 'Error retrieving weather data'}), 400
+        return jsonify({'error': 'Sorry, I couldnot find weather data for that city. Please check the city name'}), 400
     
     return jsonify({
         'location': weather_data.get('name'),
