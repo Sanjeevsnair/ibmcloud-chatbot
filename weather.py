@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 import requests
+import re
 
 app = Flask(__name__)
 
@@ -9,13 +10,43 @@ DEFAULT_CITY = 'London'
 def get_weather_data(city):
     url = f'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric'
     response = requests.get(url)
-    print(response)
     return response.json()
+
+def preprocess_name(input_text):
+    
+    introduction_phrases = ["my name is", "i am", "i'm","My name's","You can call me","I go by","They call me"]
+    for phrase in introduction_phrases:
+        if input_text.lower().startswith(phrase):
+            input_text = input_text[len(phrase):].strip()
+            break
+    # Split the input text into words
+    words = input_text.split()
+    
+    # Check for cases where the first word is an initial
+    if len(words) > 1 and re.match(r'^[A-Z]\.?$', words[0], re.IGNORECASE):
+        # Return the second word which should be the first name
+        return words[1]
+    
+    # Otherwise, return the first word as the first name
+    return words[0]
+
+
+def capitalize_first_letter(word):
+    return word.capitalize()
 
 @app.route('/webhook', methods=['POST'])
 def webhook():
     data = request.json
     city = data.get('city', DEFAULT_CITY)
+    
+    if 'input' in data:
+        processed_name = preprocess_name(data['input'])
+        return jsonify({'processed_name': processed_name}), 200
+    
+    if 'word' in data:
+        capitalized_word = capitalize_first_letter(data['word'])
+        return jsonify({'capitalized_word': capitalized_word}), 200
+    
     weather_data = get_weather_data(city)
     
     if 'main' not in weather_data or 'weather' not in weather_data:
