@@ -59,6 +59,11 @@ def webhook():
         return jsonify({'capitalized_word': capitalized_word}), 200
     
     weather_data = get_weather_data(city)
+    location = weather_data.get('name')
+    description = weather_data['weather'][0]['description']
+    temperature = weather_data['main']['temp']
+    
+    chatbot_response = f"The weather in {location} is currently {description} with a temperature of {temperature}°C."
     
     if 'main' not in weather_data or 'weather' not in weather_data:
         return jsonify({'error': 'Sorry, I couldnot find weather data for that city. Please check the city name'}), 200
@@ -77,6 +82,7 @@ def webhook():
         'sunrise': convert_unix_to_readable(weather_data['sys']['sunrise']),
         'sunset': convert_unix_to_readable(weather_data['sys']['sunset']),
         'feels_like': weather_data['main']['feels_like'],
+        'chatbot_response': chatbot_response
     })
 
 if __name__ == '__main__':
