@@ -9,9 +9,13 @@ OPENWEATHER_API_KEY = '475e9a977601d8d3959fbfe40ab31b77'
 DEFAULT_CITY = 'London'
 
 def get_weather_data(city):
-    url = f'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric'
-    response = requests.get(url)
-    return response.json()
+    try:
+        url = f'http://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric'
+        response = requests.get(url)
+        response.raise_for_status()  # Raise an exception for HTTP errors
+        return response.json()
+    except requests.RequestException as e:
+        return {'error': str(e)}
 
 def preprocess_name(input_text):
     
@@ -56,7 +60,7 @@ def webhook():
     
     weather_data = get_weather_data(city)
     
-    if 'main' not in weather_data or 'weather' not in weather_data:
+    if 'main' not in weather_data or 'weather' not in weather_data or 'error' in weather_data:
         return jsonify({'error': 'Sorry, I couldnot find weather data for that city. Please check the city name'}), 200
     
     return jsonify({
