@@ -62,11 +62,12 @@ def webhook():
     location = weather_data.get('name')
     description = weather_data['weather'][0]['description']
     temperature = weather_data['main']['temp']
+    error = 'Sorry, I couldnot find weather data for that city. Please check the city name'
     
     chatbot_response = f"The weather in {location} is currently {description} with a temperature of {temperature}°C."
     
     if 'main' not in weather_data or 'weather' not in weather_data:
-        return jsonify({'error': 'Sorry, I couldnot find weather data for that city. Please check the city name'}), 200
+        return jsonify({'error': error}), 400
 
     return jsonify({
         'location': weather_data.get('name'),
