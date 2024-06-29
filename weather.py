@@ -1,11 +1,12 @@
 from datetime import datetime
+import os
 from flask import Flask, request, jsonify
 import requests
 import re
 
 app = Flask(__name__)
 
-OPENWEATHER_API_KEY = '475e9a977601d8d3959fbfe40ab31b77'
+OPENWEATHER_API_KEY = os.getenv('OPENWEATHER_API_KEY','475e9a977601d8d3959fbfe40ab31b77')
 DEFAULT_CITY = 'London'
 
 def get_weather_data(city):
@@ -62,12 +63,11 @@ def webhook():
     location = weather_data.get('name')
     description = weather_data['weather'][0]['description']
     temperature = weather_data['main']['temp']
-    error = 'Sorry, I couldnot find weather data for that city. Please check the city name'
     
     chatbot_response = f"The weather in {location} is currently {description} with a temperature of {temperature}°C."
     
-    if 'main' not in weather_data or 'weather' not in weather_data:
-        return jsonify({'error': error}), 400
+    if 'weather' not in weather_data:
+        return jsonify({'error': f'Sorry, I could not find weather data for {city}. Please check the city name.'}), 400
 
     return jsonify({
         'location': weather_data.get('name'),
