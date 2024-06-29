@@ -83,7 +83,8 @@ def webhook():
         'sunrise': convert_unix_to_readable(weather_data['sys']['sunrise']),
         'sunset': convert_unix_to_readable(weather_data['sys']['sunset']),
         'feels_like': weather_data['main']['feels_like'],
-        'chatbot_response': chatbot_response
+        'chatbot_response': chatbot_response,
+        'response': 'Hello!😊'
     })
 
 if __name__ == '__main__':
